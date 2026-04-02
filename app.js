@@ -514,13 +514,73 @@ function toggleTopic(subjectId, topicId) {
     if (subject) {
         const topic = subject.topics.find(t => t.id == topicId);
         if (topic) {
+            const wasCompleted = subject.topics.every(t => t.completed);
             topic.completed = !topic.completed;
+            
+            const isNowCompleted = subject.topics.every(t => t.completed);
+            if (isNowCompleted && !wasCompleted) {
+                triggerCelebration();
+                showToast(`Congratulations! You've mastered ${subject.name}! 🏆`);
+            }
+
             saveData();
             updateDashboard();
             renderSubjects();
             renderProgress();
         }
     }
+}
+
+function triggerCelebration() {
+    const canvas = document.getElementById('celebrationCanvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const particles = [];
+    const colors = ['#6c5ce7', '#a29bfe', '#00cec9', '#fab1a0', '#fd79a8'];
+
+    for (let i = 0; i < 150; i++) {
+        particles.push({
+            x: Math.random() * canvas.width,
+            y: canvas.height + Math.random() * 100,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            radius: Math.random() * 4 + 2,
+            velocity: {
+                x: (Math.random() - 0.5) * 6,
+                y: -(Math.random() * 10 + 5)
+            },
+            gravity: 0.15,
+            opacity: 1
+        });
+    }
+
+    function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let allDead = true;
+
+        particles.forEach(p => {
+            if (p.opacity > 0) {
+                allDead = false;
+                p.x += p.velocity.x;
+                p.y += p.velocity.y;
+                p.velocity.y += p.gravity;
+                p.opacity -= 0.005;
+
+                ctx.globalAlpha = p.opacity;
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        });
+
+        if (!allDead) {
+            requestAnimationFrame(animate);
+        }
+    }
+
+    animate();
 }
 
 // ===================== RESOURCES =====================
